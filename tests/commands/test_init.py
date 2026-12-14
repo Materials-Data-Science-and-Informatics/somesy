@@ -395,3 +395,31 @@ def test_init_reads_spdx_license_expression_from_cargo(tmp_path, monkeypatch):
     assert result.exit_code == 0, result.stdout
     content = get_input_content(tmp_path / "somesy.toml")
     assert content["project"]["license"] == ["MIT", "Apache-2.0"]
+
+
+def test_init_drops_legacy_package_json_license_object(tmp_path, monkeypatch, caplog):
+    """A legacy license object is dropped with a warning instead of crashing."""
+    (tmp_path / "package.json").write_text(
+        json.dumps(
+            {
+                "name": "demo",
+                "version": "0.1.0",
+                "description": "d",
+                "license": {"type": "MIT", "url": "x"},
+                "author": "Jane Doe <jane@example.org>",
+            }
+        )
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("somesy.cli.init.harvest_git", lambda _: None)
+
+    result = runner.invoke(app, ["init", "--non-interactive"])
+
+    assert result.exit_code == 0, result.stdout
+    warnings = [record.message for record in caplog.records]
+    assert any(
+        "package.json" in message and "field 'license'" in message
+        for message in warnings
+    )
+    content = get_input_content(tmp_path / "somesy.toml")
+    assert "license" not in content["project"]

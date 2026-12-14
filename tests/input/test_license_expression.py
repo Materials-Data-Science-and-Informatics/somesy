@@ -27,6 +27,8 @@ def test_split_license_expression(value, expected):
         "GPL-2.0-only WITH Classpath-exception-2.0",
         "Not-A-License",
         "((MIT OR Apache-2.0))",
+        {"type": "MIT", "url": "x"},
+        ["MIT", {"type": "MIT", "url": "x"}],
     ],
 )
 def test_split_license_expression_rejects_unsupported(value):

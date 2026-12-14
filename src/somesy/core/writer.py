@@ -106,8 +106,9 @@ def split_license_expression(value: str | list[str]) -> list[str]:
     handled element by element and flattened.
 
     Raises:
-        ValueError: If the expression uses `AND` or `WITH`, nested parentheses
-            or a license id that somesy does not know.
+        ValueError: If the expression uses `AND` or `WITH`, nested parentheses,
+            a value or list item that is not a string, or a license id that
+            somesy does not know.
 
     """
 
@@ -119,8 +120,13 @@ def split_license_expression(value: str | list[str]) -> list[str]:
     if isinstance(value, list):
         licenses: list[str] = []
         for item in value:
+            if not isinstance(item, str):
+                raise unsupported()
             licenses.extend(split_license_expression(item))
         return list(dict.fromkeys(licenses))
+
+    if not isinstance(value, str):
+        raise unsupported()
 
     expression = value.strip()
     if _LICENSE_CONJUNCTION.search(expression):
