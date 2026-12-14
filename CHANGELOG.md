@@ -4,6 +4,12 @@ Here we provide notes that summarize the most important changes in each released
 
 Please consult the changelog to inform yourself about breaking changes and security issues.
 
+## Unreleased
+
+- **Added**
+  - Agent Skill in `skills/somesy` that teaches coding agents (Claude Code,
+    Codex, Pi, ...) to set up and run somesy
+
 ## [v0.10.0](https://github.com/Materials-Data-Science-and-Informatics/somesy/tree/v0.10.0) <small>(2026-11-09)</small> { id="0.10.0" }
 
 - **Added**

@@ -236,6 +236,22 @@ so when using `somesy` with pre-commit, keep in mind that
 
 <!-- --8<-- [end:precommit] -->
 
+### Somesy with coding agents
+
+somesy ships an [Agent Skill](https://agentskills.io/) in
+[`skills/somesy`](https://github.com/Materials-Data-Science-and-Informatics/somesy/tree/main/skills/somesy).
+It teaches a coding agent how to install somesy, set up a somesy config and run `somesy sync`,
+so you can simply ask it to "use somesy for my project metadata".
+
+Copy the `skills/somesy` folder (with its `SKILL.md`) into the skills folder of your agent:
+
+| Agent | In one project | For all your projects |
+| ----- | -------------- | --------------------- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/somesy/` | `~/.claude/skills/somesy/` |
+| [Codex](https://developers.openai.com/codex/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Pi](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md) | `.agents/skills/somesy/` | `~/.agents/skills/somesy/` |
+
+Other agents that read Agent Skills have their own skills folder; see their documentation.
+
 ## Supported File Formats
 
 Here is an overview of all the currently supported files and formats.
