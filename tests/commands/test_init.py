@@ -361,3 +361,65 @@ def test_init_warns_when_options_ignored_by_subcommand(
 
     assert result.exit_code == 0, result.output
     assert any("ignored" in r.getMessage().lower() for r in caplog.records)
+
+
+def test_init_reads_spdx_license_expression_from_pyproject(tmp_path, monkeypatch):
+    """A PEP 639 `A OR B` license becomes a license list in somesy.toml."""
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "demo"\nversion = "0.1.0"\n'
+        'description = "Demo."\nlicense = "MIT OR Apache-2.0"\n'
+        'authors = [{ name = "Jane Doe", email = "jane@example.org" }]\n'
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("somesy.cli.init.harvest_git", lambda _: None)
+
+    result = runner.invoke(app, ["init", "--non-interactive"])
+
+    assert result.exit_code == 0, result.stdout
+    content = get_input_content(tmp_path / "somesy.toml")
+    assert content["project"]["license"] == ["MIT", "Apache-2.0"]
+
+
+def test_init_reads_spdx_license_expression_from_cargo(tmp_path, monkeypatch):
+    """A Cargo.toml `A OR B` license becomes a license list in somesy.toml."""
+    (tmp_path / "Cargo.toml").write_text(
+        '[package]\nname = "demo"\nversion = "0.1.0"\n'
+        'description = "Demo."\nlicense = "MIT OR Apache-2.0"\n'
+        'authors = ["Jane Doe <jane@example.org>"]\n'
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("somesy.cli.init.harvest_git", lambda _: None)
+
+    result = runner.invoke(app, ["init", "--non-interactive"])
+
+    assert result.exit_code == 0, result.stdout
+    content = get_input_content(tmp_path / "somesy.toml")
+    assert content["project"]["license"] == ["MIT", "Apache-2.0"]
+
+
+def test_init_drops_legacy_package_json_license_object(tmp_path, monkeypatch, caplog):
+    """A legacy license object is dropped with a warning instead of crashing."""
+    (tmp_path / "package.json").write_text(
+        json.dumps(
+            {
+                "name": "demo",
+                "version": "0.1.0",
+                "description": "d",
+                "license": {"type": "MIT", "url": "x"},
+                "author": "Jane Doe <jane@example.org>",
+            }
+        )
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("somesy.cli.init.harvest_git", lambda _: None)
+
+    result = runner.invoke(app, ["init", "--non-interactive"])
+
+    assert result.exit_code == 0, result.stdout
+    warnings = [record.message for record in caplog.records]
+    assert any(
+        "package.json" in message and "field 'license'" in message
+        for message in warnings
+    )
+    content = get_input_content(tmp_path / "somesy.toml")
+    assert "license" not in content["project"]

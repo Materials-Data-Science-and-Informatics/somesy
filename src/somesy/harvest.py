@@ -9,6 +9,7 @@ from xml.etree.ElementTree import ParseError as XMLParseError
 
 from ruamel.yaml import YAMLError
 
+from somesy.core.writer import split_license_expression
 from somesy.fortran.writer import Fortran
 from somesy.julia.writer import Julia
 from somesy.mkdocs.writer import MkDocs
@@ -30,6 +31,26 @@ _SOURCES = (
 )
 
 
+def _normalize_license(path: Path, content: dict[str, Any]) -> None:
+    """Turn a harvested license expression into one SPDX id or a list of ids."""
+    value = content.get("license")
+    if not value:
+        return
+    try:
+        licenses = split_license_expression(value)
+    except ValueError:
+        logger.warning(
+            "Cannot use license %r from %s (field 'license'): somesy supports "
+            "one SPDX id or ids joined with OR. Set the license in somesy.toml "
+            "by hand.",
+            value,
+            path.name,
+        )
+        content.pop("license", None)
+        return
+    content["license"] = licenses[0] if len(licenses) == 1 else licenses
+
+
 def harvest_sources(root: Path) -> list[tuple[Path, dict[str, Any]]]:
     """Read all supported non-generated metadata files under ``root``."""
     sources = []
@@ -39,7 +60,9 @@ def harvest_sources(root: Path) -> list[tuple[Path, dict[str, Any]]]:
             continue
         try:
             writer = writer_cls(path, pass_validation=True)
-            sources.append((path, writer.harvest_metadata()))
+            content = writer.harvest_metadata()
+            _normalize_license(path, content)
+            sources.append((path, content))
         except (
             FileNotFoundError,
             KeyError,

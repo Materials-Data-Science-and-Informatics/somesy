@@ -1,6 +1,7 @@
 """Project metadata writer base-class."""
 
 import logging
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from pathlib import Path
@@ -16,6 +17,7 @@ from somesy.core.models import (
     find_matching_person,
     is_blank_person,
 )
+from somesy.core.types import LicenseEnum
 
 logger = logging.getLogger("somesy")
 
@@ -82,12 +84,67 @@ NOTE: This should be probably turned into a proper protocol.
 """
 
 
+_LICENSE_OR = re.compile(r"\s+or\s+", re.IGNORECASE)
+_LICENSE_CONJUNCTION = re.compile(r"\s+(?:and|with)\s+", re.IGNORECASE)
+_LICENSE_EXPRESSION_HINT = "somesy supports one SPDX id or ids joined with OR"
+
+
 def license_expression(licenses) -> str:
     """Convert one or more license identifiers to an SPDX expression."""
     return " OR ".join(
         str(license)
         for license in (licenses if isinstance(licenses, list) else [licenses])
     )
+
+
+def split_license_expression(value: str | list[str]) -> list[str]:
+    """Split an SPDX license expression into a list of license identifiers.
+
+    This is the inverse of [`license_expression`][somesy.core.writer.
+    license_expression]. One pair of parentheses around the whole expression is
+    ignored, and several licences are joined with `OR` (any case). A list is
+    handled element by element and flattened.
+
+    Raises:
+        ValueError: If the expression uses `AND` or `WITH`, nested parentheses,
+            a value or list item that is not a string, or a license id that
+            somesy does not know.
+
+    """
+
+    def unsupported() -> ValueError:
+        return ValueError(
+            f"Cannot use license expression {value!r}: {_LICENSE_EXPRESSION_HINT}."
+        )
+
+    if isinstance(value, list):
+        licenses: list[str] = []
+        for item in value:
+            if not isinstance(item, str):
+                raise unsupported()
+            licenses.extend(split_license_expression(item))
+        return list(dict.fromkeys(licenses))
+
+    if not isinstance(value, str):
+        raise unsupported()
+
+    expression = value.strip()
+    if _LICENSE_CONJUNCTION.search(expression):
+        raise unsupported()
+    if expression.startswith("(") and expression.endswith(")"):
+        expression = expression[1:-1].strip()
+    if "(" in expression or ")" in expression:
+        raise unsupported()
+
+    licenses = []
+    for license_id in _LICENSE_OR.split(expression):
+        license_id = license_id.strip()
+        try:
+            LicenseEnum(license_id)
+        except ValueError:
+            raise unsupported() from None
+        licenses.append(license_id)
+    return list(dict.fromkeys(licenses))
 
 
 class ProjectMetadataWriter(ABC):

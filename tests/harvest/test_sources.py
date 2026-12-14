@@ -67,3 +67,48 @@ def test_harvest_failure_warning_names_source_and_error(tmp_path, caplog):
         harvest_sources(tmp_path)
     assert "pom.xml" in caplog.text
     assert "mismatched tag" in caplog.text
+
+
+def test_harvest_splits_spdx_license_expression(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "demo"\nversion = "0.1.0"\n'
+        'description = "Demo."\nlicense = "MIT OR Apache-2.0"\n'
+        'authors = [{ name = "Jane Doe", email = "jane@example.org" }]\n'
+    )
+
+    sources = harvest_sources(tmp_path)
+
+    assert sources[0][1]["license"] == ["MIT", "Apache-2.0"]
+
+
+def test_harvest_reads_several_pom_licenses_as_list(tmp_path):
+    (tmp_path / "pom.xml").write_text(
+        '<project xmlns="http://maven.apache.org/POM/4.0.0">'
+        "<name>demo</name><licenses>"
+        "<license><name>MIT</name></license>"
+        "<license><name>Apache-2.0</name></license>"
+        "</licenses></project>"
+    )
+
+    sources = harvest_sources(tmp_path)
+
+    assert sources[0][1]["license"] == ["MIT", "Apache-2.0"]
+
+
+def test_harvest_drops_unsupported_license_expression(tmp_path, caplog):
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "demo"\nversion = "0.1.0"\n'
+        'description = "Demo."\nlicense = "MIT AND Apache-2.0"\n'
+        'authors = [{ name = "Jane Doe", email = "jane@example.org" }]\n'
+    )
+
+    with caplog.at_level("WARNING", logger="somesy"):
+        sources = harvest_sources(tmp_path)
+
+    content = sources[0][1]
+    assert "license" not in content
+    assert content["name"] == "demo"
+    assert content["description"] == "Demo."
+    assert "pyproject.toml" in caplog.text
+    assert "field 'license'" in caplog.text
+    assert "MIT AND Apache-2.0" in caplog.text
