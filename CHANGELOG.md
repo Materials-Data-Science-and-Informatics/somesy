@@ -9,6 +9,9 @@ Please consult the changelog to inform yourself about breaking changes and secur
 - **Added**
   - Agent Skill in `skills/somesy` that teaches coding agents (Claude Code,
     Codex, Pi, ...) to set up and run somesy
+- **Fixed**
+  - `somesy init` reads an SPDX `A OR B` license expression (and several
+    pom.xml licenses) as a license list instead of failing (#164).
 
 ## [v0.10.0](https://github.com/Materials-Data-Science-and-Informatics/somesy/tree/v0.10.0) <small>(2026-11-09)</small> { id="0.10.0" }
 
