@@ -716,6 +716,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#somesy-with-coding-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Somesy with coding agents
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3023,6 +3034,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#somesy-with-coding-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Somesy with coding agents
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3212,6 +3234,34 @@ so when using <code>somesy</code> with pre-commit, keep in mind that</p>
 <li>if <code>somesy</code> changed some files, you need to <code>git add</code> them again (and rerun pre-commit)</li>
 <li>if you explicitly run <code>pre-commit</code>, make sure to <code>git add</code> all changed files (just like before a commit)</li>
 </ul>
+<h3 id="somesy-with-coding-agents">Somesy with coding agents<a class="headerlink" href="#somesy-with-coding-agents" title="Permanent link">&para;</a></h3>
+<p>somesy ships an <a href="https://agentskills.io/">Agent Skill</a> in
+<a href="https://github.com/Materials-Data-Science-and-Informatics/somesy/tree/main/skills/somesy"><code>skills/somesy</code></a>.
+It teaches a coding agent how to install somesy, set up a somesy config and run <code>somesy sync</code>,
+so you can simply ask it to "use somesy for my project metadata".</p>
+<p>Copy the <code>skills/somesy</code> folder (with its <code>SKILL.md</code>) into the skills folder of your agent:</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>In one project</th>
+<th>For all your projects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://code.claude.com/docs/en/skills">Claude Code</a></td>
+<td><code>.claude/skills/somesy/</code></td>
+<td><code>~/.claude/skills/somesy/</code></td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/codex/skills">Codex</a>, <a href="https://geminicli.com/docs/cli/skills/">Gemini CLI</a>, <a href="https://docs.github.com/en/copilot/concepts/agents/about-agent-skills">GitHub Copilot</a>, <a href="https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md">Pi</a></td>
+<td><code>.agents/skills/somesy/</code></td>
+<td><code>~/.agents/skills/somesy/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Other agents that read Agent Skills have their own skills folder; see their documentation.</p>
 <h2 id="supported-file-formats">Supported File Formats<a class="headerlink" href="#supported-file-formats" title="Permanent link">&para;</a></h2>
 <p>Here is an overview of all the currently supported files and formats.</p>
 <table>
